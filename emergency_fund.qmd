@@ -570,15 +570,15 @@ monthly_contribution_needed(target = 9600, current_balance = 1200, months = 18)
 
 ### What the Fund Earns While You Build It {.unnumbered}
 
-Keeping the fund in a HYSA means it earns interest as it grows. This won't dramatically change your timeline, but it's real money. Savings accounts advertise their APY (annual percentage yield): what your money earns in a year, with the monthly compounding already included. Top HYSAs paid a little over 4% APY in late 2026. The bar below shows a full \$9,600 fund after a year at 4% APY: your money, plus a small slice of interest on the end.
+Keeping the fund in a HYSA means it earns interest as it grows. This won't dramatically change your timeline, but it's real money. Most savings accounts compound monthly: each month you earn one twelfth of the annual rate, and the next month's interest is figured on the new, slightly larger balance. Top HYSAs paid a little over 4% a year in late 2026. The bar below shows a full \$9,600 fund after a year at 4% compounded monthly: your money, plus a small slice of interest on the end.
 
 ```{r}
 #| label: ef-growth-bar-model
 #| echo: false
-#| fig-cap: "$9,600 at 4% APY for 12 months: your balance plus interest"
+#| fig-cap: "$9,600 at 4% compounded monthly for 12 months: your balance plus interest"
 #| fig-asp: 0.25
 library(ggplot2)
-fv <- 9600 * (1 + 0.04)^(12 / 12)
+fv <- 9600 * (1 + 0.04 / 12)^12
 parts <- c("Your balance ($9,600)", sprintf("Interest ($%s)", round(fv - 9600)))
 df_int <- data.frame(
   part   = factor(parts, levels = rev(parts)),
@@ -602,23 +602,23 @@ ggplot(df_int, aes(x = amount, y = bar, fill = part)) +
   )
 ```
 
-Each year, the balance is multiplied by (1 + APY), so the green slice grows a little faster every year. For a number of months, use the fraction of a year: 12 months is one multiplication, 6 months is half of one. That pattern is the formula.
+Each month, the balance is multiplied by (1 + Rate ÷ 12), so the green slice grows a little faster every month. After 12 months that multiplication has happened 12 times; after 6 months, 6 times. That pattern is the formula.
 
-**Formula:** Future Value = Balance × (1 + APY)\^(months ÷ 12)
+**Formula:** Future Value = Balance × (1 + Rate ÷ 12)\^months
 
-  * *Where*: Balance = what is in the account today, APY = the yearly return after compounding, written as a decimal (4% = 0.04), and months = how long you leave the money untouched.
+  * *Where*: Balance = what is in the account today, Rate = the annual interest rate, written as a decimal (4% = 0.04), and months = how long you leave the money untouched.
 
-**Example**: \$9,600 in a HYSA at 4% APY, untouched for 12 months → \$9,600 × 1.04 = [\$9,984.]{style="color:#48a56a; font-weight: bold;"} The interest pays for a car repair without reducing your fund.
+**Example**: \$9,600 in a HYSA at 4% compounded monthly, untouched for 12 months → \$9,600 × (1 + 0.04 ÷ 12)\^12 = [\$9,991.12.]{style="color:#48a56a; font-weight: bold;"} The interest pays for a car repair without reducing your fund.
 
-**Check**: 4% of \$9,600 is \$384 of interest, and \$9,600 + \$384 = \$9,984.
+**Check**: (1 + 0.04 ÷ 12)\^12 ≈ 1.04074, and \$9,600 × 1.04074 ≈ \$9,991.12. That is \$391.12 of interest, about \$7 more than a flat 4% of \$9,600 (\$384), because each month's interest earns interest.
 
 ::: panel-tabset
 ## Excel
 
-Assuming the balance is in `A2`, the APY is in `B2` (as a decimal), and the number of months is in `C2`:
+Assuming the balance is in `A2`, the annual rate is in `B2` (as a decimal), and the number of months is in `C2`:
 
 ``` swift
-=A2*(1+B2)^(C2/12)
+=A2*(1+B2/12)^C2
 ```
 
 ## Python
@@ -627,25 +627,25 @@ The Python version of `ef_growth()` works the same way:
 
 ```{python}
 #| label: ef-growth-py
-def ef_growth(balance, apy, months):
-    return balance * (1 + apy) ** (months / 12)
+def ef_growth(balance, annual_rate, months):
+    return balance * (1 + annual_rate / 12) ** months
 
-# $9,600 at 4% APY for 12 months
-print(ef_growth(balance=9600, apy=0.04, months=12))
+# $9,600 at 4% compounded monthly for 12 months
+print(ef_growth(balance=9600, annual_rate=0.04, months=12))
 ```
 
 ## R
 
-In R, `ef_growth()` grows a balance for a number of months at a given APY.
+In R, `ef_growth()` grows a balance for a number of months at a given annual rate, compounded monthly.
 
 ```{r}
 #| label: ef-growth-r
-ef_growth <- function(balance, apy, months) {
-  balance * (1 + apy)^(months / 12)
+ef_growth <- function(balance, annual_rate, months) {
+  balance * (1 + annual_rate / 12)^months
 }
 
-# $9,600 at 4% APY for 12 months
-ef_growth(balance = 9600, apy = 0.04, months = 12)
+# $9,600 at 4% compounded monthly for 12 months
+ef_growth(balance = 9600, annual_rate = 0.04, months = 12)
 ```
 
 :::
